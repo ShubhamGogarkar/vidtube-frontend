@@ -1,7 +1,5 @@
 import { Routes, Route } from "react-router-dom";
 
-import AppLayout from "../components/layout/AppLayout";
-
 import Home from "../pages/Home";
 import Login from "../pages/Login";
 import Register from "../pages/Register";
@@ -22,7 +20,6 @@ import NotFound from "../pages/NotFound";
 function AppRoutes() {
   return (
     <Routes>
-      <Route element={<AppLayout />}>
         <Route path="/" element={<Home />} />
 
         <Route path="/login" element={<Login />} />
@@ -67,7 +64,6 @@ function AppRoutes() {
         <Route path="/settings" element={<Settings />} />
 
         <Route path="*" element={<NotFound />} />
-      </Route>
     </Routes>
   );
 }
