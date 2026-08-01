@@ -1,20 +1,7 @@
-import { useState, useEffect } from 'react'
-import './App.css'
-import api from './api/axios'
+import AppRoutes from "./routes/AppRoutes";
 
 function App() {
-  useEffect(() => {
-    api.get('/healthcheck').then((res)=>console.log(res))
-  
-  
-  }, [])
-  
-  
-  return (
-    <>
-    <button className='bg-amber-200'></button>
-    </>
-  )
+  return <AppRoutes />;
 }
 
-export default App
+export default App;
