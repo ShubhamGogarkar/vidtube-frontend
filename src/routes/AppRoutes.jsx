@@ -17,13 +17,16 @@ import EditVideo from "../pages/EditVideo";
 import Settings from "../pages/Settings";
 import NotFound from "../pages/NotFound";
 
+import ProtectedRoute from "../components/auth/ProtectedRoute";
+import PublicOnlyRoute from "../components/auth/PublicOnlyRoute";
+
 function AppRoutes() {
   return (
     <Routes>
         <Route path="/" element={<Home />} />
 
-        <Route path="/login" element={<Login />} />
-        <Route path="/register" element={<Register />} />
+        <Route path="/login" element={<PublicOnlyRoute><Login /></PublicOnlyRoute>} />
+        <Route path="/register" element={<PublicOnlyRoute><Register /></PublicOnlyRoute>} />
 
         <Route path="/search" element={<Search />} />
         <Route path="/watch/:videoId" element={<Watch />} />
@@ -32,36 +35,52 @@ function AppRoutes() {
 
         <Route
           path="/subscriptions"
-          element={<Subscriptions />}
+          element={ <ProtectedRoute>
+      <Subscriptions />
+    </ProtectedRoute>}
         />
 
         <Route
           path="/liked-videos"
-          element={<LikedVideos />}
+          element={<ProtectedRoute>
+      <LikedVideos />
+    </ProtectedRoute>}
         />
 
-        <Route path="/playlists" element={<Playlists />} />
+        <Route path="/playlists" element={    <ProtectedRoute>
+      <Playlists />
+    </ProtectedRoute>} />
 
         <Route
           path="/playlists/:playlistId"
           element={<PlaylistDetail />}
         />
 
-        <Route path="/history" element={<History />} />
+        <Route path="/history" element={    <ProtectedRoute>
+      <History />
+    </ProtectedRoute>} />
 
         <Route
           path="/dashboard"
-          element={<Dashboard />}
+          element={<ProtectedRoute>
+      <Dashboard />
+    </ProtectedRoute>}
         />
 
-        <Route path="/upload" element={<UploadVideo />} />
+        <Route path="/upload" element={<ProtectedRoute>
+      <UploadVideo />
+    </ProtectedRoute>} />
 
         <Route
           path="/edit-video/:videoId"
-          element={<EditVideo />}
+          element={<ProtectedRoute>
+      <EditVideo />
+    </ProtectedRoute>}
         />
 
-        <Route path="/settings" element={<Settings />} />
+        <Route path="/settings" element={  <ProtectedRoute>
+      <Settings />
+    </ProtectedRoute>} />
 
         <Route path="*" element={<NotFound />} />
     </Routes>

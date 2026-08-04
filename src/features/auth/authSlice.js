@@ -71,6 +71,7 @@ export const fetchCurrentUser = createAsyncThunk(
 
 const initialState = {
   user: null,
+  initializing: false,
   isAuthenticated: false,
   loading: false,
   initialized: false,
@@ -138,7 +139,7 @@ const authSlice = createSlice({
   })
 
   .addCase(fetchCurrentUser.pending, (state) => {
-  state.loading = true;
+  state.initializing = true;
   })
 
   .addCase(fetchCurrentUser.fulfilled, (state, action) => {
@@ -146,6 +147,7 @@ const authSlice = createSlice({
   state.user = action.payload;
   state.isAuthenticated = true;
   state.initialized = true;
+  state.initializing = false;
   })
 
   .addCase(fetchCurrentUser.rejected, (state) => {
@@ -153,6 +155,7 @@ const authSlice = createSlice({
   state.user = null;
   state.isAuthenticated = false;
   state.initialized = true;
+  state.initializing = false;
   });
 
   },
