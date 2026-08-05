@@ -1,13 +1,22 @@
 import AppRoutes from "./routes/AppRoutes";
 import { fetchCurrentUser } from "./features/auth/authSlice";
+import Navbar from "./components/layout/Navbar";
+import Sidebar from "./components/layout/Sidebar";
 
 import { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
+import { useLocation } from "react-router-dom";
 
 
 function App() {
 
   const dispatch = useDispatch();
+
+  const location = useLocation();
+
+  const hideSidebar =
+  location.pathname === "/login" ||
+  location.pathname === "/register";
 
   const { initialized, initializing } = useSelector(
     (state) => state.auth
@@ -29,18 +38,18 @@ useEffect(() => {
 
 
   return (
-    <div className="min-h-screen bg-zinc-950 text-zinc-100">
-      <header className="border-b border-zinc-800 px-6 py-4">
-        <span className="text-xl font-bold">
-          VidTube
-        </span>
-      </header>
+  <div className="min-h-screen bg-zinc-950 text-zinc-100">
+    <Navbar />
 
-      <main className="mx-auto max-w-7xl p-6">
+    <div className="flex">
+      {!hideSidebar && <Sidebar />}
+
+      <main className="min-w-0 flex-1 p-6">
         <AppRoutes />
       </main>
     </div>
-  );
+  </div>
+);
 }
 
 export default App;
