@@ -1,15 +1,201 @@
-import { useParams } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { Link, useParams } from "react-router-dom";
+
+import {
+  fetchWatchData,
+  toggleLike,
+  optimisticallyToggleLike,
+} from "../features/watch/watchSlice";
+import { toggleVideoLikeApi } from "../api/like.api";
+import { toggleSubscriptionApi } from "../api/subscription.api";
+import formatRelativeTime from "../utils/formatRelativeTime";
 
 function Watch() {
   const { videoId } = useParams();
 
-  return (
-    <div>
-      <h1 className="text-3xl font-bold">Watch</h1>
+  const dispatch = useDispatch();
 
-      <p className="mt-2 text-zinc-400">
-        Video ID: {videoId}
-      </p>
+  const { video, channel, isLiked, loading, likeLoading, error } = useSelector(
+    (state) => state.watch,
+  );
+  const { user } = useSelector((state) => state.auth);
+
+  const [descriptionExpanded, setDescriptionExpanded] = useState(false);
+
+  const [subscribeLoading, setSubscribeLoading] = useState(false);
+
+  const [localSubscribed, setLocalSubscribed] = useState(false);
+
+  const [localSubscriberCount, setLocalSubscriberCount] = useState(0);
+
+  const isOwnChannel =  user?._id === channel?._id;
+
+  useEffect(() => {
+    if (!videoId) {
+      return;
+    }
+    dispatch(fetchWatchData(videoId));
+  }, [dispatch, videoId]);
+
+  useEffect(() => {
+    setLocalSubscribed(channel?.isSubscribed || false);
+
+    setLocalSubscriberCount(channel?.subscribersCount || 0);
+  }, [channel]);
+
+  const handleLike = async () => {
+    if (likeLoading) {
+      return;
+    }
+
+    const previousLiked = isLiked;
+
+    dispatch(optimisticallyToggleLike());
+
+    try {
+      await dispatch(toggleLike(videoId)).unwrap();
+    } catch {
+      dispatch(optimisticallyToggleLike());
+    }
+  };
+
+  const handleSubscribe = async () => {
+    if (subscribeLoading || !channel?._id || isOwnChannel) {
+      return;
+    }
+
+    const previousSubscribed = localSubscribed;
+    const previousSubscriberCount = localSubscriberCount;
+
+    setLocalSubscribed(!previousSubscribed);
+
+    setLocalSubscriberCount(
+      previousSubscribed
+        ? previousSubscriberCount - 1
+        : previousSubscriberCount + 1,
+    );
+
+    setSubscribeLoading(true);
+
+    try {
+      const response = await toggleSubscriptionApi(channel._id);
+
+      const newSubscribedState = response.data.data.isSubscribed;
+
+      setLocalSubscribed(newSubscribedState);
+    } catch {
+      setLocalSubscribed(previousSubscribed);
+    } finally {
+      setSubscribeLoading(false);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="py-10 text-center text-zinc-400">Loading video...</div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="py-10 text-center">
+        <p className="text-red-400">{error}</p>
+      </div>
+    );
+  }
+
+  if (!video || !channel) {
+    return (
+      <div className="py-10 text-center text-zinc-400">Video not found.</div>
+    );
+  }
+
+  return (
+    <div className="mx-auto max-w-6xl">
+      <video
+        src={video.videoFile}
+        poster={video.thumbnail}
+        controls
+        className="aspect-video w-full rounded-xl bg-black"
+      />
+
+      <h1 className="mt-5 text-2xl font-bold">{video.title}</h1>
+
+      <div className="mt-2 flex text-sm text-zinc-400">
+        {video.views.toLocaleString()} views •{" "}
+        {formatRelativeTime(video.createdAt)}
+      </div>
+      <button
+        type="button"
+        onClick={handleLike}
+        disabled={likeLoading}
+        className="rounded-full mt-2 border flex border-zinc-700 px-5 py-2 text-xl hover:bg-zinc-800 disabled:opacity-50"
+        aria-label={isLiked ? "Unlike video" : "Like video"}
+      >
+        {isLiked ? "♥" : "♡"}
+      </button>
+
+      <div className="mt-5 flex flex-wrap items-center justify-between gap-4 border-y border-zinc-800 py-4">
+        <Link to={`/c/${channel.username}`} className="flex items-center gap-3">
+          <img
+            src={channel.avatar}
+            alt={channel.username}
+            className="h-12 w-12 rounded-full object-cover"
+          />
+
+          <div>
+            <p className="font-semibold">{channel.fullName}</p>
+
+            <p className="text-sm text-zinc-400">@{channel.username}</p>
+
+            <p className="text-sm text-zinc-500">
+              {localSubscriberCount.toLocaleString()} subscribers
+            </p>
+          </div>
+        </Link>
+
+        <div className="flex items-center gap-3">
+          {!isOwnChannel && (
+            <button
+              type="button"
+              onClick={handleSubscribe}
+              disabled={subscribeLoading}
+              className={`rounded-full px-5 py-2 text-sm font-medium ${
+                localSubscribed
+                  ? "bg-zinc-800 text-white"
+                  : "bg-white text-black"
+              } disabled:cursor-not-allowed disabled:opacity-50`}
+            >
+              {subscribeLoading
+                ? "..."
+                : localSubscribed
+                  ? "Subscribed"
+                  : "Subscribe"}
+            </button>
+          )}
+        </div>
+      </div>
+
+      <div className="mt-5 rounded-xl bg-zinc-900 p-4">
+        <p
+          className={
+            descriptionExpanded
+              ? "whitespace-pre-wrap"
+              : "line-clamp-3 whitespace-pre-wrap"
+          }
+        >
+          {video.description}
+        </p>
+
+        <button
+          type="button"
+          onClick={() => setDescriptionExpanded((previous) => !previous)}
+          className="mt-3 text-sm font-semibold"
+        >
+          {descriptionExpanded ? "Show less" : "Show more"}
+        </button>
+      </div>
     </div>
   );
 }

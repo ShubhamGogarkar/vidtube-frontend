@@ -19,3 +19,7 @@ export const refreshAccessTokenApi = () => {
 export const getCurrentUserApi = () => {
   return api.get("/users/current-user");
 };
+
+export const getChannelProfileApi = (username) => {
+  return api.get(`/users/c/${username}`);
+};

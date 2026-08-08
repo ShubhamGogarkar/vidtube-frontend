@@ -43,7 +43,7 @@ function Sidebar() {
 
 
 return (
-  <aside className="w-60 shrink-0 border-r border-zinc-800 bg-zinc-950 p-4">
+  <aside className="hidden w-60 shrink-0 border-r border-zinc-800 bg-zinc-950 p-4 md:block">
     <nav className="space-y-1">
       {publicLinks.map((link) => (
         <NavLink
