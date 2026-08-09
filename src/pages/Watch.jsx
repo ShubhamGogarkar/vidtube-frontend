@@ -2,14 +2,13 @@ import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Link, useParams } from "react-router-dom";
 
-import {
-  fetchWatchData,
-  toggleLike,
-  optimisticallyToggleLike,
-} from "../features/watch/watchSlice";
+import {fetchWatchData, toggleLike, optimisticallyToggleLike,} from "../features/watch/watchSlice";
+import {fetchComments, addComment, editComment, removeComment, toggleCommentLike,} from "../features/comment/commentSlice";
 import { toggleVideoLikeApi } from "../api/like.api";
 import { toggleSubscriptionApi } from "../api/subscription.api";
 import formatRelativeTime from "../utils/formatRelativeTime";
+import CommentForm from "../components/comment/CommentForm";
+import CommentList from "../components/comment/CommentList";
 
 function Watch() {
   const { videoId } = useParams();
@@ -21,6 +20,8 @@ function Watch() {
   );
   const { user } = useSelector((state) => state.auth);
 
+  const {comments, loading: commentsLoading, submitting: commentSubmitting, error: commentsError,} = useSelector((state) => state.comment);
+
   const [descriptionExpanded, setDescriptionExpanded] = useState(false);
 
   const [subscribeLoading, setSubscribeLoading] = useState(false);
@@ -30,6 +31,18 @@ function Watch() {
   const [localSubscriberCount, setLocalSubscriberCount] = useState(0);
 
   const isOwnChannel =  user?._id === channel?._id;
+
+  useEffect(() => {
+  if (videoId) {
+    dispatch(
+      fetchComments({
+        videoId,
+        page: 1,
+        limit: 20,
+      })
+    );
+  }
+  }, [dispatch, videoId]);
 
   useEffect(() => {
     if (!videoId) {
@@ -43,6 +56,43 @@ function Watch() {
 
     setLocalSubscriberCount(channel?.subscribersCount || 0);
   }, [channel]);
+
+  const handleAddComment = async (content) => {
+    await dispatch(
+    addComment({
+      videoId,
+      content,
+    })).unwrap(); 
+    };
+
+  const handleEditComment = async (commentId,content) => {
+  await dispatch(
+    editComment({
+      commentId,
+      content,
+    })
+  ).unwrap();
+  };
+
+  const handleDeleteComment = async (commentId) => {
+  const confirmed = window.confirm(
+    "Delete this comment?"
+  );
+
+  if (!confirmed) {
+    return;
+  }
+
+  await dispatch(
+    removeComment(commentId)
+  ).unwrap();
+  };
+
+  const handleToggleCommentLike = (commentId) => {
+  dispatch(
+    toggleCommentLike(commentId)
+  );
+  };
 
   const handleLike = async () => {
     if (likeLoading) {
@@ -196,6 +246,39 @@ function Watch() {
           {descriptionExpanded ? "Show less" : "Show more"}
         </button>
       </div>
+      <section className="mt-8">
+  <h2 className="mb-5 text-xl font-bold">
+    Comments
+  </h2>
+
+  {commentsError && (
+    <p className="mb-4 text-sm text-red-400">
+      {commentsError}
+    </p>
+  )}
+
+  {user ? (
+    <CommentForm
+      onSubmit={handleAddComment}
+      submitting={commentSubmitting}
+    />
+  ) : (
+    <p className="mb-6 text-zinc-400">
+      Log in to add a comment.
+    </p>
+  )}
+
+  <CommentList
+    comments={comments}
+    loading={commentsLoading}
+    currentUserId={user?._id}
+    onEdit={handleEditComment}
+    onDelete={handleDeleteComment}
+    onToggleLike={
+      handleToggleCommentLike
+    }
+  />
+</section>
     </div>
   );
 }
