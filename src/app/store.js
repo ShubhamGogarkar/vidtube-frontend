@@ -3,6 +3,8 @@ import authReducer from "../features/auth/authSlice";
 import videoReducer from "../features/video/videoSlice";
 import watchReducer from "../features/watch/watchSlice";
 import commentReducer from "../features/comment/commentSlice";
+import channelReducer from "../features/channel/channelSlice";
+import subscriptionReducer from "../features/subscription/subscriptionSlice";
 
 export const store = configureStore({
   reducer: {
@@ -10,5 +12,7 @@ export const store = configureStore({
     video: videoReducer,
     watch: watchReducer,
     comment: commentReducer,
+    channel: channelReducer,
+    subscription: subscriptionReducer,
   },
 });

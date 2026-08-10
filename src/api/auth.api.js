@@ -23,3 +23,7 @@ export const getCurrentUserApi = () => {
 export const getChannelProfileApi = (username) => {
   return api.get(`/users/c/${username}`);
 };
+
+export const getUserChannelProfileApi = (username) => {
+  return api.get(`/users/c/${username}`);
+};
