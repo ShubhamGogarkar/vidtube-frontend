@@ -5,6 +5,8 @@ import watchReducer from "../features/watch/watchSlice";
 import commentReducer from "../features/comment/commentSlice";
 import channelReducer from "../features/channel/channelSlice";
 import subscriptionReducer from "../features/subscription/subscriptionSlice";
+import likedVideosReducer from "../features/likedVideos/likedVideosSlice";
+import playlistReducer from "../features/playlists/playlistSlice";
 
 export const store = configureStore({
   reducer: {
@@ -14,5 +16,7 @@ export const store = configureStore({
     comment: commentReducer,
     channel: channelReducer,
     subscription: subscriptionReducer,
+    likedVideos: likedVideosReducer,
+    playlists: playlistReducer,
   },
 });

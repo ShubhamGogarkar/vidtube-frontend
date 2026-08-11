@@ -5,7 +5,7 @@ import formatRelativeTime from "../../utils/formatRelativeTime";
 function VideoCard({ video }) {
 
 
-
+console.log("VideoCard video:", video);
 
 
 

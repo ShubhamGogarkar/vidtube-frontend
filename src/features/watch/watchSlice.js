@@ -33,7 +33,7 @@ export const fetchWatchData = createAsyncThunk(
 
       const isLiked = likedVideos.some(
       (likedVideo) =>
-      String(likedVideo.video?._id) === String(videoId)
+      String(likedVideo?._id) === String(videoId)
       );
 
       return {
