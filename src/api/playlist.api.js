@@ -47,3 +47,12 @@ export const deletePlaylistApi = (
     `/playlists/${playlistId}`
   );
 };
+
+export const addVideoToPlaylistApi = (
+  videoId,
+  playlistId
+) => {
+  return api.patch(
+    `/playlists/add/${videoId}/${playlistId}`
+  );
+};

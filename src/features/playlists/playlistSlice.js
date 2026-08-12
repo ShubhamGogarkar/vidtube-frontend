@@ -1,114 +1,105 @@
-import {createAsyncThunk, createSlice,} from "@reduxjs/toolkit";
-import {getUserPlaylistsApi, createPlaylistApi, getPlaylistByIdApi, removeVideoFromPlaylistApi, deletePlaylistApi,} from "../../api/playlist.api";
+import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
+import {
+  getUserPlaylistsApi,
+  createPlaylistApi,
+  getPlaylistByIdApi,
+  removeVideoFromPlaylistApi,
+  deletePlaylistApi,
+  addVideoToPlaylistApi,
+} from "../../api/playlist.api";
 
-export const fetchPlaylists =
-  createAsyncThunk(
-    "playlists/fetchPlaylists",
-    async (userId, { rejectWithValue }) => {
-      try {
-        const response =
-          await getUserPlaylistsApi(userId);
+export const addVideoToPlaylist = createAsyncThunk(
+  "playlists/addVideo",
+  async ({ videoId, playlistId }, { rejectWithValue }) => {
+    try {
+      await addVideoToPlaylistApi(videoId, playlistId);
 
-        return response.data.data;
-      } catch (error) {
-        return rejectWithValue(
-          error.response?.data?.message ||
-            "Unable to load playlists"
-        );
-      }
+      return {
+        videoId,
+        playlistId,
+        added: true,
+      };
+    } catch (error) {
+      return rejectWithValue(
+        error.response?.data?.message || "Unable to add video to playlist",
+      );
     }
+  },
 );
 
-export const createPlaylist =
-  createAsyncThunk(
-    "playlists/createPlaylist",
-    async (
-      { name, description },
-      { rejectWithValue }
-    ) => {
-      try {
-        const response =
-          await createPlaylistApi(
-            name,
-            description
-          );
+export const fetchPlaylists = createAsyncThunk(
+  "playlists/fetchPlaylists",
+  async (userId, { rejectWithValue }) => {
+    try {
+      const response = await getUserPlaylistsApi(userId);
 
-        return response.data.data;
-      } catch (error) {
-        return rejectWithValue(
-          error.response?.data?.message ||
-            "Unable to create playlist"
-        );
-      }
+      return response.data.data;
+    } catch (error) {
+      return rejectWithValue(
+        error.response?.data?.message || "Unable to load playlists",
+      );
     }
+  },
 );
 
-export const fetchPlaylist =
-  createAsyncThunk(
-    "playlists/fetchPlaylist",
-    async (
-      playlistId,
-      { rejectWithValue }
-    ) => {
-      try {
-        const response =
-          await getPlaylistByIdApi(
-            playlistId
-          );
+export const createPlaylist = createAsyncThunk(
+  "playlists/createPlaylist",
+  async ({ name, description }, { rejectWithValue }) => {
+    try {
+      const response = await createPlaylistApi(name, description);
 
-        return response.data.data;
-      } catch (error) {
-        return rejectWithValue(
-          error.response?.data?.message ||
-            "Unable to load playlist"
-        );
-      }
+      return response.data.data;
+    } catch (error) {
+      return rejectWithValue(
+        error.response?.data?.message || "Unable to create playlist",
+      );
     }
+  },
 );
 
-export const removeVideoFromPlaylist =
-  createAsyncThunk(
-    "playlists/removeVideo",
-    async (
-      { videoId, playlistId },
-      { rejectWithValue }
-    ) => {
-      try {
-        await removeVideoFromPlaylistApi(
-          videoId,
-          playlistId
-        );
+export const fetchPlaylist = createAsyncThunk(
+  "playlists/fetchPlaylist",
+  async (playlistId, { rejectWithValue }) => {
+    try {
+      const response = await getPlaylistByIdApi(playlistId);
 
-        return videoId;
-      } catch (error) {
-        return rejectWithValue(
-          error.response?.data?.message ||
-            "Unable to remove video"
-        );
-      }
+      return response.data.data;
+    } catch (error) {
+      return rejectWithValue(
+        error.response?.data?.message || "Unable to load playlist",
+      );
     }
+  },
 );
 
-export const deletePlaylist =
-  createAsyncThunk(
-    "playlists/deletePlaylist",
-    async (
-      playlistId,
-      { rejectWithValue }
-    ) => {
-      try {
-        await deletePlaylistApi(
-          playlistId
-        );
+export const removeVideoFromPlaylist = createAsyncThunk(
+  "playlists/removeVideo",
+  async ({ videoId, playlistId }, { rejectWithValue }) => {
+    try {
+      await removeVideoFromPlaylistApi(videoId, playlistId);
 
-        return playlistId;
-      } catch (error) {
-        return rejectWithValue(
-          error.response?.data?.message ||
-            "Unable to delete playlist"
-        );
-      }
+      return videoId;
+    } catch (error) {
+      return rejectWithValue(
+        error.response?.data?.message || "Unable to remove video",
+      );
     }
+  },
+);
+
+export const deletePlaylist = createAsyncThunk(
+  "playlists/deletePlaylist",
+  async (playlistId, { rejectWithValue }) => {
+    try {
+      await deletePlaylistApi(playlistId);
+
+      return playlistId;
+    } catch (error) {
+      return rejectWithValue(
+        error.response?.data?.message || "Unable to delete playlist",
+      );
+    }
+  },
 );
 
 const initialState = {
@@ -118,6 +109,7 @@ const initialState = {
   detailLoading: false,
   submitting: false,
   error: null,
+  playlistMembership: {},
 };
 
 const playlistSlice = createSlice({
@@ -133,95 +125,67 @@ const playlistSlice = createSlice({
   },
 
   extraReducers: (builder) => {
-        builder.addCase(
-        fetchPlaylists.pending,
-        (state) => {
-          state.loading = true;
-          state.error = null;
-        }
-      ).addCase(
-        fetchPlaylists.fulfilled,
-        (state, action) => {
-          state.loading = false;
-          state.playlists =action.payload || [];
-        }
-      ).addCase(
-        fetchPlaylists.rejected,
-        (state, action) => {
-          state.loading = false;
-          state.error = action.payload;
-        }
-      ).addCase(
-        createPlaylist.pending,
-        (state) => {
-          state.submitting = true;
-          state.error = null;
-        }
-      ).addCase(
-        createPlaylist.fulfilled,
-        (state, action) => {
-          state.submitting = false;
-          state.playlists.unshift(action.payload);
-        }
-      ).addCase(
-        createPlaylist.rejected,
-        (state, action) => {
-          state.submitting = false;
-          state.error = action.payload;
-        }
-      ).addCase(
-        fetchPlaylist.pending,
-        (state) => {
-          state.detailLoading = true;
-          state.error = null;
-        }
-      ).addCase(
-        fetchPlaylist.fulfilled,
-        (state, action) => {
-          state.detailLoading = false;
-          state.currentPlaylist = action.payload;
-        }
-      ).addCase(
-        fetchPlaylist.rejected,
-        (state, action) => {
-          state.detailLoading = false;
-          state.error = action.payload;
-        }
-      ).addCase(
-         removeVideoFromPlaylist.fulfilled,
-         (state, action) => {
-         const videoId = String(action.payload);
+    builder
+      .addCase(fetchPlaylists.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(fetchPlaylists.fulfilled, (state, action) => {
+        state.loading = false;
+        state.playlists = action.payload || [];
+      })
+      .addCase(fetchPlaylists.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload;
+      })
+      .addCase(createPlaylist.pending, (state) => {
+        state.submitting = true;
+        state.error = null;
+      })
+      .addCase(createPlaylist.fulfilled, (state, action) => {
+        state.submitting = false;
+        state.playlists.unshift(action.payload);
+      })
+      .addCase(createPlaylist.rejected, (state, action) => {
+        state.submitting = false;
+        state.error = action.payload;
+      })
+      .addCase(fetchPlaylist.pending, (state) => {
+        state.detailLoading = true;
+        state.error = null;
+      })
+      .addCase(fetchPlaylist.fulfilled, (state, action) => {
+        state.detailLoading = false;
+        state.currentPlaylist = action.payload;
+      })
+      .addCase(fetchPlaylist.rejected, (state, action) => {
+        state.detailLoading = false;
+        state.error = action.payload;
+      })
+      .addCase(removeVideoFromPlaylist.fulfilled, (state, action) => {
+        const videoId = String(action.payload);
 
-         if (!state.currentPlaylist?.video) {
-         return;
-         }
+        if (state.currentPlaylist?.video) {
+          state.currentPlaylist.video = state.currentPlaylist.video.filter(
+            (video) => String(video._id) !== videoId,
+          );
+        }
 
-        state.currentPlaylist.video =
-        state.currentPlaylist.video.filter(
-        (video) =>
-        String(video._id) !== videoId
+        state.playlistMembership[action.meta.arg.playlistId] = false;
+      })
+      .addCase(deletePlaylist.fulfilled, (state, action) => {
+        state.playlists = state.playlists.filter(
+          (playlist) => playlist._id !== action.payload,
         );
-        }
-      ).addCase(
-        deletePlaylist.fulfilled,
-        (state, action) => {
-          state.playlists =
-            state.playlists.filter(
-              (playlist) =>
-                playlist._id !==
-                action.payload
-            );
 
-          state.currentPlaylist = null;
-        }
-      );
-        },
+        state.currentPlaylist = null;
+      })
+      .addCase(addVideoToPlaylist.fulfilled, (state, action) => {
+        state.playlistMembership[action.payload.playlistId] = true;
+      });
+  },
 });
 
-
-export const {
-  clearCurrentPlaylist,
-} = playlistSlice.actions;
-
+export const { clearCurrentPlaylist } = playlistSlice.actions;
 
 export default playlistSlice.reducer;

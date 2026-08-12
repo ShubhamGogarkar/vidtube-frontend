@@ -9,6 +9,7 @@ import { toggleSubscriptionApi } from "../api/subscription.api";
 import formatRelativeTime from "../utils/formatRelativeTime";
 import CommentForm from "../components/comment/CommentForm";
 import CommentList from "../components/comment/CommentList";
+import AddToPlaylistMenu from "../components/playlist/AddToPlaylistMenu";
 
 function Watch() {
   const { videoId } = useParams();
@@ -172,9 +173,12 @@ function Watch() {
 
       <h1 className="mt-5 text-2xl font-bold">{video.title}</h1>
 
-      <div className="mt-2 flex text-sm text-zinc-400">
+      <div className="mt-2 flex align-middle justify-between text-sm text-zinc-400">
+        <div className="">
         {video.views.toLocaleString()} views •{" "}
         {formatRelativeTime(video.createdAt)}
+        </div>
+        <AddToPlaylistMenu videoId={videoId} />
       </div>
       <button
         type="button"

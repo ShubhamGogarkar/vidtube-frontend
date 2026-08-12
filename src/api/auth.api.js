@@ -27,3 +27,7 @@ export const getChannelProfileApi = (username) => {
 export const getUserChannelProfileApi = (username) => {
   return api.get(`/users/c/${username}`);
 };
+
+export const getWatchHistoryApi = () => {
+  return api.get("/users/history");
+};
