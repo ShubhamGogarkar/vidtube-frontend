@@ -9,6 +9,7 @@ import likedVideosReducer from "../features/likedVideos/likedVideosSlice";
 import playlistReducer from "../features/playlists/playlistSlice";
 import tweetReducer from "../features/tweets/tweetSlice";
 import historyReducer from "../features/history/historySlice";
+import dashboardReducer from "../features/dashboard/dashboardSlice";
 
 export const store = configureStore({
   reducer: {
@@ -22,5 +23,6 @@ export const store = configureStore({
     playlists: playlistReducer,
     tweets: tweetReducer,
     history: historyReducer,
+    dashboard: dashboardReducer,
   },
 });
