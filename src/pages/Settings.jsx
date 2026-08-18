@@ -190,7 +190,7 @@ function AvatarForm({ onSuccess }) {
 
     setError("");
 
-    if (!file) {
+    if (!avatar) {
       setFile(null);
       return;
     }
@@ -276,7 +276,7 @@ function CoverForm({ onSuccess }) {
 
     setError("");
 
-    if (!file) {
+    if (!cover) {
       setFile(null);
       return;
     }
