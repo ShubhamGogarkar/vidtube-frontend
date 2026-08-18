@@ -2,7 +2,11 @@ import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate, Link } from "react-router-dom";
 
-import {clearAuthError, registerUser,} from "../features/auth/authSlice";
+import { clearAuthError, registerUser } from "../features/auth/authSlice";
+import {
+  MAX_THUMBNAIL_SIZE,
+  ALLOWED_THUMBNAIL_TYPES,
+} from "../utils/fileValidation";
 
 function Register() {
   const dispatch = useDispatch();
@@ -25,128 +29,158 @@ function Register() {
 
   const [formError, setFormError] = useState("");
 
+  const handleChange = (event) => {
+    const { name, value } = event.target;
 
-const handleChange = (event) => {
-  const { name, value } = event.target;
-
-  setForm((previousForm) => ({
-    ...previousForm,
-    [name]: value,
-  }));
-};
-
-const handleAvatarChange = (event) => {
-  const file = event.target.files?.[0];
-
-  if (!file) return;
-
-  setAvatar(file);
-};
-
-const handleCoverChange = (event) => {
-  const file = event.target.files?.[0];
-
-  if (!file) return;
-
-  setCoverImage(file);
-};
-
-useEffect(() => {
-  if (!avatar) {
-    setAvatarPreview(null);
-    return;
-  }
-
-  const previewUrl = URL.createObjectURL(avatar);
-
-  setAvatarPreview(previewUrl);
-
-  return () => {
-    URL.revokeObjectURL(previewUrl);
+    setForm((previousForm) => ({
+      ...previousForm,
+      [name]: value,
+    }));
   };
-}, [avatar]);
 
-useEffect(() => {
-  if (!coverImage) {
-    setCoverPreview(null);
-    return;
-  }
+  const handleAvatarChange = (event) => {
+    const file = event.target.files?.[0] || null;
 
-  const previewUrl = URL.createObjectURL(coverImage);
+    setFormError("");
 
-  setCoverPreview(previewUrl);
+    if (!file) {
+      setAvatar(null);
+      return;
+    }
 
-  return () => {
-    URL.revokeObjectURL(previewUrl);
+    if (!ALLOWED_THUMBNAIL_TYPES.includes(file.type)) {
+      setAvatar(null);
+      setFormError("Only JPG, PNG, and WebP avatars are allowed.");
+      event.target.value = "";
+      return;
+    }
+
+    if (file.size > MAX_THUMBNAIL_SIZE) {
+      setAvatar(null);
+      setFormError("Avatar must be smaller than 5 MB.");
+      event.target.value = "";
+      return;
+    }
+
+    setAvatar(file);
   };
-}, [coverImage]);
 
-useEffect(() => {
-  dispatch(clearAuthError());
+  const handleCoverChange = (event) => {
+    const file = event.target.files?.[0] || null;
 
-  return () => {
+    setFormError("");
+
+    if (!file) {
+      setCoverImage(null);
+      return;
+    }
+
+    if (!ALLOWED_THUMBNAIL_TYPES.includes(file.type)) {
+      setCoverImage(null);
+      setFormError("Only JPG, PNG, and WebP cover images are allowed.");
+      event.target.value = "";
+      return;
+    }
+
+    if (file.size > MAX_THUMBNAIL_SIZE) {
+      setCoverImage(null);
+      setFormError("Cover image must be smaller than 5 MB.");
+      event.target.value = "";
+      return;
+    }
+
+    setCoverImage(file);
+  };
+
+  useEffect(() => {
+    if (!avatar) {
+      setAvatarPreview(null);
+      return;
+    }
+
+    const previewUrl = URL.createObjectURL(avatar);
+
+    setAvatarPreview(previewUrl);
+
+    return () => {
+      URL.revokeObjectURL(previewUrl);
+    };
+  }, [avatar]);
+
+  useEffect(() => {
+    if (!coverImage) {
+      setCoverPreview(null);
+      return;
+    }
+
+    const previewUrl = URL.createObjectURL(coverImage);
+
+    setCoverPreview(previewUrl);
+
+    return () => {
+      URL.revokeObjectURL(previewUrl);
+    };
+  }, [coverImage]);
+
+  useEffect(() => {
     dispatch(clearAuthError());
+
+    return () => {
+      dispatch(clearAuthError());
+    };
+  }, [dispatch]);
+
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+
+    setFormError("");
+
+    if (
+      !form.fullName.trim() ||
+      !form.username.trim() ||
+      !form.email.trim() ||
+      !form.password
+    ) {
+      setFormError("Please fill in all required fields.");
+      return;
+    }
+
+    if (!avatar) {
+      setFormError("Avatar is required.");
+      return;
+    }
+
+    const formData = new FormData();
+
+    formData.append("fullName", form.fullName.trim());
+    formData.append("username", form.username.trim());
+    formData.append("email", form.email.trim());
+    formData.append("password", form.password);
+    formData.append("avatar", avatar);
+
+    if (coverImage) {
+      formData.append("coverImage", coverImage);
+    }
+
+    try {
+      await dispatch(registerUser(formData)).unwrap();
+
+      navigate("/login");
+    } catch {}
   };
-}, [dispatch]);
 
-const handleSubmit = async (event) => {
-  event.preventDefault();
-
-  setFormError("");
-
-  if (
-    !form.fullName.trim() ||
-    !form.username.trim() ||
-    !form.email.trim() ||
-    !form.password
-  ) {
-    setFormError("Please fill in all required fields.");
-    return;
-  }
-
-  if (!avatar) {
-    setFormError("Avatar is required.");
-    return;
-  }
-
-  const formData = new FormData();
-
-  formData.append("fullName", form.fullName.trim());
-  formData.append("username", form.username.trim());
-  formData.append("email", form.email.trim());
-  formData.append("password", form.password);
-  formData.append("avatar", avatar);
-
-  if (coverImage) {
-    formData.append("coverImage", coverImage);
-  }
-
-  try {
-    await dispatch(registerUser(formData)).unwrap();
-
-    navigate("/login");
-  } catch {
-    
-  }
-};
-
-return (
+  return (
     <div className="mx-auto max-w-lg">
       <h1 className="text-3xl font-bold">Create account</h1>
 
-      <p className="mt-2 text-zinc-400">
-        Create your VidTube account.
-      </p>
+      <p className="mt-2 text-zinc-400">Create your VidTube account.</p>
 
       <form
         onSubmit={handleSubmit}
         className="mt-8 space-y-5 rounded-xl border border-zinc-800 bg-zinc-900 p-6"
       >
         <div>
-          <label
-            htmlFor="fullName"
-            className="mb-2 block text-sm font-medium"
-          >
+          <label htmlFor="fullName" className="mb-2 block text-sm font-medium">
             Full name
           </label>
 
@@ -161,10 +195,7 @@ return (
         </div>
 
         <div>
-          <label
-            htmlFor="username"
-            className="mb-2 block text-sm font-medium"
-          >
+          <label htmlFor="username" className="mb-2 block text-sm font-medium">
             Username
           </label>
 
@@ -179,10 +210,7 @@ return (
         </div>
 
         <div>
-          <label
-            htmlFor="email"
-            className="mb-2 block text-sm font-medium"
-          >
+          <label htmlFor="email" className="mb-2 block text-sm font-medium">
             Email
           </label>
 
@@ -197,10 +225,7 @@ return (
         </div>
 
         <div>
-          <label
-            htmlFor="password"
-            className="mb-2 block text-sm font-medium"
-          >
+          <label htmlFor="password" className="mb-2 block text-sm font-medium">
             Password
           </label>
 
@@ -215,17 +240,14 @@ return (
         </div>
 
         <div>
-          <label
-            htmlFor="avatar"
-            className="mb-2 block text-sm font-medium"
-          >
+          <label htmlFor="avatar" className="mb-2 block text-sm font-medium">
             Avatar *
           </label>
 
           <input
             id="avatar"
             type="file"
-            accept="image/*"
+            accept="image/jpeg,image/png,image/webp"
             onChange={handleAvatarChange}
             className="block w-full text-sm text-zinc-400"
           />
@@ -250,7 +272,7 @@ return (
           <input
             id="coverImage"
             type="file"
-            accept="image/*"
+            accept="image/jpeg,image/png,image/webp"
             onChange={handleCoverChange}
             className="block w-full text-sm text-zinc-400"
           />
@@ -281,17 +303,12 @@ return (
 
       <p className="mt-5 text-center text-sm text-zinc-400">
         Already have an account?{" "}
-        <Link
-          to="/login"
-          className="text-red-400 hover:text-red-300"
-        >
+        <Link to="/login" className="text-red-400 hover:text-red-300">
           Login
         </Link>
       </p>
     </div>
   );
-
-
 }
 
 export default Register;

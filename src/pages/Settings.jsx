@@ -9,6 +9,11 @@ import {
   updateCoverImageApi,
 } from "../api/auth.api";
 
+import {
+  MAX_THUMBNAIL_SIZE,
+  ALLOWED_THUMBNAIL_TYPES,
+} from "../utils/fileValidation";
+
 function Settings() {
   const dispatch = useDispatch();
 
@@ -94,92 +99,55 @@ function AccountForm({ user, onSuccess }) {
 }
 
 function PasswordForm() {
-  const [oldPassword, setOldPassword] =
-    useState("");
+  const [oldPassword, setOldPassword] = useState("");
 
-  const [newPassword, setNewPassword] =
-    useState("");
+  const [newPassword, setNewPassword] = useState("");
 
-  const [confirmNewPassword, setConfirmNewPassword] =
-    useState("");
+  const [confirmNewPassword, setConfirmNewPassword] = useState("");
 
-  const [loading, setLoading] =
-    useState(false);
+  const [loading, setLoading] = useState(false);
 
-  const [message, setMessage] =
-    useState("");
+  const [message, setMessage] = useState("");
 
-  const [error, setError] =
-    useState("");
+  const [error, setError] = useState("");
 
-
-  const handleSubmit = async (
-    event
-  ) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
 
     setMessage("");
     setError("");
 
-
-    if (
-      newPassword !==
-      confirmNewPassword
-    ) {
-      setError(
-        "New passwords do not match."
-      );
+    if (newPassword !== confirmNewPassword) {
+      setError("New passwords do not match.");
       return;
     }
-
 
     try {
       setLoading(true);
 
-      await changePasswordApi(
-        oldPassword,
-        newPassword
-      );
+      await changePasswordApi(oldPassword, newPassword);
 
       setOldPassword("");
       setNewPassword("");
       setConfirmNewPassword("");
 
-      setMessage(
-        "Password changed successfully."
-      );
-
+      setMessage("Password changed successfully.");
     } catch (error) {
-      setError(
-        error.response?.data?.message ||
-          "Unable to change password."
-      );
+      setError(error.response?.data?.message || "Unable to change password.");
     } finally {
       setLoading(false);
     }
   };
 
-
   return (
     <section className="rounded-2xl border border-zinc-800 p-6">
+      <h2 className="mb-5 text-xl font-semibold">Password</h2>
 
-      <h2 className="mb-5 text-xl font-semibold">
-        Password
-      </h2>
-
-      <form
-        onSubmit={handleSubmit}
-        className="space-y-4"
-      >
-
+      <form onSubmit={handleSubmit} className="space-y-4">
         <input
           type="password"
           value={oldPassword}
-          onChange={(event) =>
-            setOldPassword(
-              event.target.value
-            )
-          }
+          onChange={(event) => setOldPassword(event.target.value)}
           placeholder="Current password"
           className="w-full rounded-xl border border-zinc-800 bg-zinc-900 p-3 outline-none"
         />
@@ -187,11 +155,7 @@ function PasswordForm() {
         <input
           type="password"
           value={newPassword}
-          onChange={(event) =>
-            setNewPassword(
-              event.target.value
-            )
-          }
+          onChange={(event) => setNewPassword(event.target.value)}
           placeholder="New password"
           className="w-full rounded-xl border border-zinc-800 bg-zinc-900 p-3 outline-none"
         />
@@ -199,59 +163,63 @@ function PasswordForm() {
         <input
           type="password"
           value={confirmNewPassword}
-          onChange={(event) =>
-            setConfirmNewPassword(
-              event.target.value
-            )
-          }
+          onChange={(event) => setConfirmNewPassword(event.target.value)}
           placeholder="Confirm new password"
           className="w-full rounded-xl border border-zinc-800 bg-zinc-900 p-3 outline-none"
         />
 
-        <FormMessage
-          message={message}
-          error={error}
-        />
+        <FormMessage message={message} error={error} />
 
-        <SubmitButton
-          loading={loading}
-          text="Change Password"
-        />
-
+        <SubmitButton loading={loading} text="Change Password" />
       </form>
-
     </section>
   );
 }
 
-function AvatarForm({
-  onSuccess,
-}) {
-  const [file, setFile] =
-    useState(null);
+function AvatarForm({ onSuccess }) {
+  const [file, setFile] = useState(null);
 
-  const [loading, setLoading] =
-    useState(false);
+  const [loading, setLoading] = useState(false);
 
-  const [message, setMessage] =
-    useState("");
+  const [message, setMessage] = useState("");
 
-  const [error, setError] =
-    useState("");
+  const [error, setError] = useState("");
 
+  const handleAvatarChange = (event) => {
+    const avatar = event.target.files?.[0] || null;
 
-  const handleSubmit = async (
-    event
-  ) => {
+    setFormError("");
+
+    if (!file) {
+      setFile(null);
+      return;
+    }
+
+    if (!ALLOWED_THUMBNAIL_TYPES.includes(avatar.type)) {
+      setFile(null);
+      setFormError("Only JPG, PNG, and WebP avatars are allowed.");
+      event.target.value = "";
+      return;
+    }
+
+    if (avatar.size > MAX_THUMBNAIL_SIZE) {
+      setFile(null);
+      setFormError("Avatar must be smaller than 5 MB.");
+      event.target.value = "";
+      return;
+    }
+
+    setFile(avatar);
+  };
+
+  const handleSubmit = async (event) => {
     event.preventDefault();
 
     setMessage("");
-    setError("");
+    setFormError("");
 
     if (!file) {
-      setError(
-        "Please select an avatar."
-      );
+      setFormError("Please select an avatar.");
       return;
     }
 
@@ -266,89 +234,78 @@ function AvatarForm({
 
       event.target.reset();
 
-      setMessage(
-        "Avatar updated successfully."
-      );
-
+      setMessage("Avatar updated successfully.");
     } catch (error) {
-      setError(
-        error.response?.data?.message ||
-          "Unable to update avatar."
-      );
+      setError(error.response?.data?.message || "Unable to update avatar.");
     } finally {
       setLoading(false);
     }
   };
 
-
   return (
     <section className="rounded-2xl border border-zinc-800 p-6">
+      <h2 className="mb-5 text-xl font-semibold">Avatar</h2>
 
-      <h2 className="mb-5 text-xl font-semibold">
-        Avatar
-      </h2>
-
-      <form
-        onSubmit={handleSubmit}
-        className="space-y-4"
-      >
-
+      <form onSubmit={handleSubmit} className="space-y-4">
         <input
           type="file"
-          accept="image/*"
-          onChange={(event) =>
-            setFile(
-              event.target.files?.[0] ||
-                null
-            )
-          }
+          accept="image/jpeg,image/png,image/webp"
+          onChange={handleAvatarChange}
           className="block w-full text-sm text-zinc-400"
         />
 
-        <FormMessage
-          message={message}
-          error={error}
-        />
+        <FormMessage message={message} error={error} />
 
-        <SubmitButton
-          loading={loading}
-          text="Update Avatar"
-        />
-
+        <SubmitButton loading={loading} text="Update Avatar" />
       </form>
-
     </section>
   );
 }
 
-function CoverForm({
-  onSuccess,
-}) {
-  const [file, setFile] =
-    useState(null);
+function CoverForm({ onSuccess }) {
+  const [file, setFile] = useState(null);
 
-  const [loading, setLoading] =
-    useState(false);
+  const [loading, setLoading] = useState(false);
 
-  const [message, setMessage] =
-    useState("");
+  const [message, setMessage] = useState("");
 
-  const [error, setError] =
-    useState("");
+  const [error, setError] = useState("");
 
+  const handleCoverChange = (event) => {
+    const cover = event.target.files?.[0] || null;
 
-  const handleSubmit = async (
-    event
-  ) => {
+    setError("");
+
+    if (!file) {
+      setFile(null);
+      return;
+    }
+
+    if (!ALLOWED_THUMBNAIL_TYPES.includes(cover.type)) {
+      setFile(null);
+      setError("Only JPG, PNG, and WebP covers are allowed.");
+      event.target.value = "";
+      return;
+    }
+
+    if (cover.size > MAX_THUMBNAIL_SIZE) {
+      setFile(null);
+      setError("Cover must be smaller than 5 MB.");
+      event.target.value = "";
+      return;
+    }
+
+    setFile(cover);
+  };
+
+  const handleSubmit = async (event) => {
     event.preventDefault();
 
     setMessage("");
     setError("");
 
     if (!file) {
-      setError(
-        "Please select a cover image."
-      );
+      setError("Please select a cover image.");
       return;
     }
 
@@ -363,99 +320,56 @@ function CoverForm({
 
       event.target.reset();
 
-      setMessage(
-        "Cover image updated successfully."
-      );
-
+      setMessage("Cover image updated successfully.");
     } catch (error) {
       setError(
-        error.response?.data?.message ||
-          "Unable to update cover image."
+        error.response?.data?.message || "Unable to update cover image.",
       );
     } finally {
       setLoading(false);
     }
   };
 
-
   return (
     <section className="rounded-2xl border border-zinc-800 p-6">
+      <h2 className="mb-5 text-xl font-semibold">Cover Image</h2>
 
-      <h2 className="mb-5 text-xl font-semibold">
-        Cover Image
-      </h2>
-
-      <form
-        onSubmit={handleSubmit}
-        className="space-y-4"
-      >
-
+      <form onSubmit={handleSubmit} className="space-y-4">
         <input
           type="file"
-          accept="image/*"
-          onChange={(event) =>
-            setFile(
-              event.target.files?.[0] ||
-                null
-            )
-          }
+          accept="image/jpeg,image/png,image/webp"
+          onChange={handleCoverChange}
           className="block w-full text-sm text-zinc-400"
         />
 
-        <FormMessage
-          message={message}
-          error={error}
-        />
+        <FormMessage message={message} error={error} />
 
-        <SubmitButton
-          loading={loading}
-          text="Update Cover"
-        />
-
+        <SubmitButton loading={loading} text="Update Cover" />
       </form>
-
     </section>
   );
 }
 
-function FormMessage({
-  message,
-  error,
-}) {
+function FormMessage({ message, error }) {
   return (
     <>
-      {message && (
-        <p className="text-sm text-green-400">
-          {message}
-        </p>
-      )}
+      {message && <p className="text-sm text-green-400">{message}</p>}
 
-      {error && (
-        <p className="text-sm text-red-400">
-          {error}
-        </p>
-      )}
+      {error && <p className="text-sm text-red-400">{error}</p>}
     </>
   );
 }
 
-
-function SubmitButton({
-  loading,
-  text,
-}) {
+function SubmitButton({ loading, text }) {
   return (
     <button
       type="submit"
       disabled={loading}
       className="rounded-xl bg-white px-5 py-3 font-semibold text-black disabled:opacity-50"
     >
-      {loading
-        ? "Saving..."
-        : text}
+      {loading ? "Saving..." : text}
     </button>
   );
 }
-
 
 export default Settings;

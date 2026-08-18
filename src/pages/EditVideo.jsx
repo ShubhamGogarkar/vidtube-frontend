@@ -2,6 +2,10 @@ import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 
 import { getVideoByIdApi, updateVideoApi } from "../api/video.api";
+import {
+  MAX_THUMBNAIL_SIZE,
+  ALLOWED_THUMBNAIL_TYPES,
+} from "../utils/fileValidation";
 
 function EditVideo() {
   const { videoId } = useParams();
@@ -63,6 +67,33 @@ function EditVideo() {
     };
   }, [thumbnailFile]);
 
+  const handleThumbnailChange = (event) => {
+    const file = event.target.files?.[0] || null;
+
+    setError("");
+
+    if (!file) {
+      setThumbnailFile(null);
+      return;
+    }
+
+    if (!ALLOWED_THUMBNAIL_TYPES.includes(file.type)) {
+      setThumbnailFile(null);
+      setError("Only JPG, PNG, and WebP thumbnails are allowed.");
+      event.target.value = "";
+      return;
+    }
+
+    if (file.size > MAX_THUMBNAIL_SIZE) {
+      setThumbnailFile(null);
+      setError("Thumbnail must be smaller than 5 MB.");
+      event.target.value = "";
+      return;
+    }
+
+    setThumbnailFile(file);
+  };
+
   const handleSubmit = async (event) => {
     event.preventDefault();
 
@@ -76,6 +107,18 @@ function EditVideo() {
     if (!description.trim()) {
       setError("Description is required.");
       return;
+    }
+
+    if (thumbnailFile) {
+      if (!ALLOWED_THUMBNAIL_TYPES.includes(thumbnailFile.type)) {
+        setError("Only JPG, PNG, and WebP thumbnails are allowed.");
+        return;
+      }
+
+      if (thumbnailFile.size > MAX_THUMBNAIL_SIZE) {
+        setError("Thumbnail must be smaller than 5 MB.");
+        return;
+      }
     }
 
     const formData = new FormData();
@@ -156,10 +199,8 @@ function EditVideo() {
 
           <input
             type="file"
-            accept="image/*"
-            onChange={(event) =>
-              setThumbnailFile(event.target.files?.[0] || null)
-            }
+            accept="image/jpeg,image/png,image/webp"
+            onChange={handleThumbnailChange}
             className="block w-full text-sm text-zinc-400"
           />
         </div>

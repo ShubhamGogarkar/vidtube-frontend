@@ -89,129 +89,83 @@ const dashboardSlice = createSlice({
 
   extraReducers: (builder) => {
     builder
-  .addCase(
-    fetchDashboardStats.pending,
-    (state) => {
-      state.statsLoading = true;
-      state.error = null;
-    }
-  )
+      .addCase(fetchDashboardStats.pending, (state) => {
+        state.statsLoading = true;
+        state.error = null;
+      })
 
-  .addCase(
-    fetchDashboardStats.fulfilled,
-    (state, action) => {
-      state.statsLoading = false;
+      .addCase(fetchDashboardStats.fulfilled, (state, action) => {
+        state.statsLoading = false;
 
-      state.stats =
-        action.payload;
-    }
-  )
+        state.stats = action.payload;
+      })
 
-  .addCase(
-    fetchDashboardStats.rejected,
-    (state, action) => {
-      state.statsLoading = false;
-      state.error = action.payload;
-    }
-  );
+      .addCase(fetchDashboardStats.rejected, (state, action) => {
+        state.statsLoading = false;
+        state.error = action.payload;
+      });
 
-  builder
-  .addCase(
-    fetchDashboardVideos.pending,
-    (state) => {
-      state.videosLoading = true;
-      state.error = null;
-    }
-  )
+    builder
+      .addCase(fetchDashboardVideos.pending, (state) => {
+        state.videosLoading = true;
+        state.error = null;
+      })
 
-  .addCase(
-    fetchDashboardVideos.fulfilled,
-    (state, action) => {
-      state.videosLoading = false;
+      .addCase(fetchDashboardVideos.fulfilled, (state, action) => {
+        state.videosLoading = false;
 
-      state.videos =
-        action.payload || [];
-    }
-  )
+        state.videos = action.payload || [];
+      })
 
-  .addCase(
-    fetchDashboardVideos.rejected,
-    (state, action) => {
-      state.videosLoading = false;
-      state.error = action.payload;
-    }
-  );
+      .addCase(fetchDashboardVideos.rejected, (state, action) => {
+        state.videosLoading = false;
+        state.error = action.payload;
+      });
 
-  builder
-  .addCase(
-    togglePublishVideo.pending,
-    (state) => {
-      state.actionLoading = true;
-      state.error = null;
-    }
-  )
+    builder
+      .addCase(togglePublishVideo.pending, (state) => {
+        state.actionLoading = true;
+        state.error = null;
+      })
 
-  .addCase(
-    togglePublishVideo.fulfilled,
-    (state, action) => {
-      state.actionLoading = false;
+      .addCase(togglePublishVideo.fulfilled, (state, action) => {
+        state.actionLoading = false;
 
-      const updatedVideo =
-        action.payload;
+        const updatedVideo = action.payload;
 
-      const index =
-        state.videos.findIndex(
-          (video) =>
-            video._id ===
-            updatedVideo._id
+        const index = state.videos.findIndex(
+          (video) => video._id === updatedVideo._id,
         );
 
-      if (index !== -1) {
-        state.videos[index] =
-          updatedVideo;
-      }
-    }
-  )
+        if (index !== -1) {
+          state.videos[index] = updatedVideo;
+        }
+      })
 
-  .addCase(
-    togglePublishVideo.rejected,
-    (state, action) => {
-      state.actionLoading = false;
-      state.error = action.payload;
-    }
-  );
+      .addCase(togglePublishVideo.rejected, (state, action) => {
+        state.actionLoading = false;
+        state.error = action.payload;
+      });
 
-  builder
-  .addCase(
-    deleteDashboardVideo.pending,
-    (state) => {
-      state.actionLoading = true;
-      state.error = null;
-    }
-  )
+    builder
+      .addCase(deleteDashboardVideo.pending, (state) => {
+        state.actionLoading = true;
+        state.error = null;
+      })
 
-  .addCase(
-    deleteDashboardVideo.fulfilled,
-    (state, action) => {
-      state.actionLoading = false;
+      .addCase(deleteDashboardVideo.fulfilled, (state, action) => {
+        state.actionLoading = false;
 
-      state.videos =
-        state.videos.filter(
-          (video) =>
-            video._id !==
-            action.payload
+        state.videos = state.videos.filter(
+          (video) => video._id !== action.payload,
         );
-    }
-  )
+      })
 
-  .addCase(
-    deleteDashboardVideo.rejected,
-    (state, action) => {
-      state.actionLoading = false;
-      state.error = action.payload;
-    }
-  );
-    },
+      .addCase(deleteDashboardVideo.rejected, (state, action) => {
+        state.actionLoading = false;
+        state.error = action.payload;
+      });
+  },
 });
 
 export default dashboardSlice.reducer;

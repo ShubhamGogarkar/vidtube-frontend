@@ -2,9 +2,18 @@ import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Link, useParams } from "react-router-dom";
 
-import {fetchWatchData, toggleLike, optimisticallyToggleLike,} from "../features/watch/watchSlice";
-import {fetchComments, addComment, editComment, removeComment, toggleCommentLike,} from "../features/comment/commentSlice";
-import { toggleVideoLikeApi } from "../api/like.api";
+import {
+  fetchWatchData,
+  toggleLike,
+  optimisticallyToggleLike,
+} from "../features/watch/watchSlice";
+import {
+  fetchComments,
+  addComment,
+  editComment,
+  removeComment,
+  toggleCommentLike,
+} from "../features/comment/commentSlice";
 import { toggleSubscriptionApi } from "../api/subscription.api";
 import formatRelativeTime from "../utils/formatRelativeTime";
 import CommentForm from "../components/comment/CommentForm";
@@ -21,7 +30,14 @@ function Watch() {
   );
   const { user } = useSelector((state) => state.auth);
 
-  const {comments, loading: commentsLoading, submitting: commentSubmitting, error: commentsError,} = useSelector((state) => state.comment);
+  const {
+    comments,
+    loading: commentsLoading,
+    loadingMore: commentsLoadingMore,
+    submitting: commentSubmitting,
+    error: commentsError,
+    commentData,
+  } = useSelector((state) => state.comment);
 
   const [descriptionExpanded, setDescriptionExpanded] = useState(false);
 
@@ -31,18 +47,18 @@ function Watch() {
 
   const [localSubscriberCount, setLocalSubscriberCount] = useState(0);
 
-  const isOwnChannel =  user?._id === channel?._id;
+  const isOwnChannel = user?._id === channel?._id;
 
   useEffect(() => {
-  if (videoId) {
-    dispatch(
-      fetchComments({
-        videoId,
-        page: 1,
-        limit: 20,
-      })
-    );
-  }
+    if (videoId) {
+      dispatch(
+        fetchComments({
+          videoId,
+          page: 1,
+          limit: 20,
+        }),
+      );
+    }
   }, [dispatch, videoId]);
 
   useEffect(() => {
@@ -60,47 +76,59 @@ function Watch() {
 
   const handleAddComment = async (content) => {
     await dispatch(
-    addComment({
-      videoId,
-      content,
-    })).unwrap(); 
-    };
+      addComment({
+        videoId,
+        content,
+      }),
+    ).unwrap();
+  };
 
-  const handleEditComment = async (commentId,content) => {
-  await dispatch(
-    editComment({
-      commentId,
-      content,
-    })
-  ).unwrap();
+  const handleLoadMoreComments = () => {
+    if (commentsLoadingMore || !commentData || !videoId) {
+      return;
+    }
+
+    const nextPage = (commentData.page || 1) + 1;
+
+    dispatch(
+      fetchComments({
+        videoId,
+        page: nextPage,
+        limit: 20,
+      }),
+    );
+  };
+
+  const hasMoreComments =
+    commentData?.hasNextPage ?? commentData?.page < commentData?.totalPages;
+
+  const handleEditComment = async (commentId, content) => {
+    await dispatch(
+      editComment({
+        commentId,
+        content,
+      }),
+    ).unwrap();
   };
 
   const handleDeleteComment = async (commentId) => {
-  const confirmed = window.confirm(
-    "Delete this comment?"
-  );
+    const confirmed = window.confirm("Delete this comment?");
 
-  if (!confirmed) {
-    return;
-  }
+    if (!confirmed) {
+      return;
+    }
 
-  await dispatch(
-    removeComment(commentId)
-  ).unwrap();
+    await dispatch(removeComment(commentId)).unwrap();
   };
 
   const handleToggleCommentLike = (commentId) => {
-  dispatch(
-    toggleCommentLike(commentId)
-  );
+    dispatch(toggleCommentLike(commentId));
   };
 
   const handleLike = async () => {
     if (likeLoading) {
       return;
     }
-
-    const previousLiked = isLiked;
 
     dispatch(optimisticallyToggleLike());
 
@@ -137,6 +165,7 @@ function Watch() {
       setLocalSubscribed(newSubscribedState);
     } catch {
       setLocalSubscribed(previousSubscribed);
+      setLocalSubscriberCount(previousSubscriberCount);
     } finally {
       setSubscribeLoading(false);
     }
@@ -175,8 +204,8 @@ function Watch() {
 
       <div className="mt-2 flex align-middle justify-between text-sm text-zinc-400">
         <div className="">
-        {video.views.toLocaleString()} views •{" "}
-        {formatRelativeTime(video.createdAt)}
+          {video.views.toLocaleString()} views •{" "}
+          {formatRelativeTime(video.createdAt)}
         </div>
         <AddToPlaylistMenu videoId={videoId} />
       </div>
@@ -251,38 +280,43 @@ function Watch() {
         </button>
       </div>
       <section className="mt-8">
-  <h2 className="mb-5 text-xl font-bold">
-    Comments
-  </h2>
+        <h2 className="mb-5 text-xl font-bold">Comments</h2>
 
-  {commentsError && (
-    <p className="mb-4 text-sm text-red-400">
-      {commentsError}
-    </p>
-  )}
+        {commentsError && (
+          <p className="mb-4 text-sm text-red-400">{commentsError}</p>
+        )}
 
-  {user ? (
-    <CommentForm
-      onSubmit={handleAddComment}
-      submitting={commentSubmitting}
-    />
-  ) : (
-    <p className="mb-6 text-zinc-400">
-      Log in to add a comment.
-    </p>
-  )}
+        {user ? (
+          <CommentForm
+            onSubmit={handleAddComment}
+            submitting={commentSubmitting}
+          />
+        ) : (
+          <p className="mb-6 text-zinc-400">Log in to add a comment.</p>
+        )}
 
-  <CommentList
-    comments={comments}
-    loading={commentsLoading}
-    currentUserId={user?._id}
-    onEdit={handleEditComment}
-    onDelete={handleDeleteComment}
-    onToggleLike={
-      handleToggleCommentLike
-    }
-  />
-</section>
+        <CommentList
+          comments={comments}
+          loading={commentsLoading}
+          currentUserId={user?._id}
+          onEdit={handleEditComment}
+          onDelete={handleDeleteComment}
+          onToggleLike={handleToggleCommentLike}
+        />
+
+        {hasMoreComments && (
+          <div className="mt-6 flex justify-center">
+            <button
+              type="button"
+              onClick={handleLoadMoreComments}
+              disabled={commentsLoadingMore}
+              className="rounded-full bg-zinc-800 px-6 py-3 text-sm font-medium hover:bg-zinc-700 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {commentsLoadingMore ? "Loading..." : "Load more comments"}
+            </button>
+          </div>
+        )}
+      </section>
     </div>
   );
 }

@@ -1,17 +1,11 @@
-import {Link,} from "react-router-dom";
+import { Link } from "react-router-dom";
 
-
-function PlaylistCard({playlist,}) {
+function PlaylistCard({ playlist }) {
   const firstVideo = playlist.video?.[0];
 
   return (
-    <Link
-      to={`/playlists/${playlist._id}`}
-      className="group"
-    >
-
+    <Link to={`/playlists/${playlist._id}`} className="group">
       <div className="aspect-video overflow-hidden rounded-xl bg-zinc-800">
-
         {firstVideo?.thumbnail ? (
           <img
             src={firstVideo.thumbnail}
@@ -23,28 +17,19 @@ function PlaylistCard({playlist,}) {
             No videos
           </div>
         )}
-
       </div>
 
-
-      <h2 className="mt-3 truncate font-semibold">
-        {playlist.name}
-      </h2>
+      <h2 className="mt-3 truncate font-semibold">{playlist.name}</h2>
 
       <p className="mt-1 line-clamp-2 text-sm text-zinc-400">
         {playlist.description}
       </p>
 
       <p className="mt-1 text-sm text-zinc-500">
-        {playlist.totalVideos ??
-          playlist.videos?.length ??
-          0}{" "}
-        videos
+        {playlist.totalVideos ?? playlist.videos?.length ?? 0} videos
       </p>
-
     </Link>
   );
 }
-
 
 export default PlaylistCard;

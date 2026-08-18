@@ -102,6 +102,8 @@ export const deletePlaylist = createAsyncThunk(
   },
 );
 
+const getMembershipKey = (videoId, playlistId) => `${videoId}:${playlistId}`;
+
 const initialState = {
   playlists: [],
   currentPlaylist: null,
@@ -164,14 +166,15 @@ const playlistSlice = createSlice({
       })
       .addCase(removeVideoFromPlaylist.fulfilled, (state, action) => {
         const videoId = String(action.payload);
-
         if (state.currentPlaylist?.video) {
           state.currentPlaylist.video = state.currentPlaylist.video.filter(
             (video) => String(video._id) !== videoId,
           );
         }
-
-        state.playlistMembership[action.meta.arg.playlistId] = false;
+        const { videoId: originalVideoId, playlistId } = action.meta.arg;
+        state.playlistMembership[
+          getMembershipKey(originalVideoId, playlistId)
+        ] = false;
       })
       .addCase(deletePlaylist.fulfilled, (state, action) => {
         state.playlists = state.playlists.filter(
@@ -181,7 +184,9 @@ const playlistSlice = createSlice({
         state.currentPlaylist = null;
       })
       .addCase(addVideoToPlaylist.fulfilled, (state, action) => {
-        state.playlistMembership[action.payload.playlistId] = true;
+        const { videoId, playlistId } = action.payload;
+
+        state.playlistMembership[getMembershipKey(videoId, playlistId)] = true;
       });
   },
 });

@@ -27,11 +27,7 @@ api.interceptors.response.use(
       url.includes("/users/register") ||
       url.includes("/users/refresh-token");
 
-    if (
-      status !== 401 ||
-      originalRequest._retry ||
-      isAuthRoute
-    ) {
+    if (status !== 401 || originalRequest._retry || isAuthRoute) {
       return Promise.reject(error);
     }
 

@@ -3,7 +3,6 @@ import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import { getVideoByIdApi } from "../../api/video.api";
 import { getChannelProfileApi } from "../../api/auth.api";
 import { getLikedVideosApi, toggleVideoLikeApi } from "../../api/like.api";
-import { toggleSubscriptionApi } from "../../api/subscription.api";
 
 const initialState = {
   video: null,
@@ -32,8 +31,7 @@ export const fetchWatchData = createAsyncThunk(
       const likedVideos = likesResponse.data.data.likedVideos || [];
 
       const isLiked = likedVideos.some(
-      (likedVideo) =>
-      String(likedVideo?._id) === String(videoId)
+        (likedVideo) => String(likedVideo?._id) === String(videoId),
       );
 
       return {
@@ -74,8 +72,8 @@ const watchSlice = createSlice({
     clearWatchError: (state) => {
       state.error = null;
     },
-     optimisticallyToggleLike: (state) => {
-    state.isLiked = !state.isLiked;
+    optimisticallyToggleLike: (state) => {
+      state.isLiked = !state.isLiked;
     },
   },
 
@@ -120,6 +118,6 @@ const watchSlice = createSlice({
   },
 });
 
-export const { clearWatchError,  optimisticallyToggleLike, } = watchSlice.actions;
+export const { clearWatchError, optimisticallyToggleLike } = watchSlice.actions;
 
 export default watchSlice.reducer;

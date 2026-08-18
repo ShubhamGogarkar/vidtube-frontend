@@ -1,56 +1,84 @@
-
 import { useEffect } from "react";
-import { useDispatch,useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 
 import VideoGrid from "../components/video/VideoGrid";
 import { fetchVideos } from "../features/video/videoSlice";
 
+function Home() {
+  const dispatch = useDispatch();
 
-function Home(){
+  const { isAuthenticated } = useSelector((state) => state.auth);
+  const { videoData, loading, loadingMore, error } = useSelector(
+    (state) => state.video,
+  );
 
-const dispatch=useDispatch();
+  useEffect(() => {
+    if (!isAuthenticated) {
+      return;
+    }
 
-const {videoData,loading,error}=useSelector((state)=>state.video);
+    dispatch(
+      fetchVideos({
+        page: 1,
+        limit: 12,
+      }),
+    );
+  }, [dispatch, isAuthenticated]);
 
-useEffect(()=>{
-  dispatch(fetchVideos({page:1,limit:12}));
-},[dispatch]);
+  const handleLoadMore = () => {
+    if (loadingMore || !videoData) {
+      return;
+    }
+    const nextPage = (videoData.page || 1) + 1;
+    dispatch(
+      fetchVideos({
+        page: nextPage,
+        limit: 12,
+      }),
+    );
+  };
 
-if(loading){
-return(
-<p>
-Loading videos...
-</p>
-);
+  const hasMore =
+    videoData?.hasNextPage ?? videoData?.page < videoData?.totalPages;
+
+  if (!isAuthenticated) {
+    return <p>Please login to view videos.</p>;
+  }
+
+  if (loading) {
+    return <p>Loading videos...</p>;
+  }
+
+  if (error) {
+    return <p className="text-red-500">{error}</p>;
+  }
+
+  if (!videoData || videoData.docs.length === 0) {
+    return <p>No videos available.</p>;
+  }
+
+  return (
+    <>
+      <VideoGrid videos={videoData.docs} />
+
+      {hasMore && (
+        <div className="mt-8 flex justify-center">
+          <button
+            type="button"
+            onClick={handleLoadMore}
+            disabled={loadingMore}
+            className="rounded-full bg-zinc-800 px-6 py-3 font-medium hover:bg-zinc-700 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {loadingMore ? "Loading..." : "Load more"}
+          </button>
+        </div>
+      )}
+
+      {error && (
+        <p className="mt-4 text-center text-sm text-red-400">{error}</p>
+      )}
+    </>
+  );
 }
 
-if(error){
-  return(
-<p className="text-red-500">
-{error}
-</p>
-);
-}
-
-if(!videoData ||videoData.docs.length===0)
-{
-return(
-<p>
-No videos available.
-</p>
-);
-}
-
-
-return(
-
-<VideoGrid
-
-videos={videoData.docs}
-
-/>
-
-);
-}
-
-export default Home
+export default Home;

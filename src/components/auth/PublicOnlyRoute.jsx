@@ -2,9 +2,7 @@ import { useSelector } from "react-redux";
 import { Navigate } from "react-router-dom";
 
 function PublicOnlyRoute({ children }) {
-  const { isAuthenticated } = useSelector(
-    (state) => state.auth
-  );
+  const { isAuthenticated } = useSelector((state) => state.auth);
 
   if (isAuthenticated) {
     return <Navigate to="/" replace />;

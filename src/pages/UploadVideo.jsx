@@ -2,6 +2,19 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import { uploadVideoApi } from "../api/video.api";
+import {
+  MAX_THUMBNAIL_SIZE,
+  ALLOWED_THUMBNAIL_TYPES,
+} from "../utils/fileValidation";
+
+const MAX_VIDEO_SIZE = 500 * 1024 * 1024;
+
+const ALLOWED_VIDEO_TYPES = [
+  "video/mp4",
+  "video/webm",
+  "video/avi",
+  "video/mov",
+];
 
 function UploadVideo() {
   const navigate = useNavigate();
@@ -37,6 +50,60 @@ function UploadVideo() {
     };
   }, [thumbnailFile]);
 
+  const handleThumbnailChange = (event) => {
+    const file = event.target.files?.[0] || null;
+
+    setError("");
+
+    if (!file) {
+      setThumbnailFile(null);
+      return;
+    }
+
+    if (!ALLOWED_THUMBNAIL_TYPES.includes(file.type)) {
+      setThumbnailFile(null);
+      setError("Only JPG, PNG, and WebP thumbnails are allowed.");
+      event.target.value = "";
+      return;
+    }
+
+    if (file.size > MAX_THUMBNAIL_SIZE) {
+      setThumbnailFile(null);
+      setError("Thumbnail must be smaller than 5 MB.");
+      event.target.value = "";
+      return;
+    }
+
+    setThumbnailFile(file);
+  };
+
+  const handleVideoChange = (event) => {
+    const file = event.target.files?.[0] || null;
+
+    setError("");
+
+    if (!file) {
+      setVideoFile(null);
+      return;
+    }
+
+    if (!ALLOWED_VIDEO_TYPES.includes(file.type)) {
+      setVideoFile(null);
+      setError("Only MP4 and WebM videos are allowed.");
+      event.target.value = "";
+      return;
+    }
+
+    if (file.size > MAX_VIDEO_SIZE) {
+      setVideoFile(null);
+      setError("Video must be smaller than 500 MB.");
+      event.target.value = "";
+      return;
+    }
+
+    setVideoFile(file);
+  };
+
   const handleSubmit = async (event) => {
     event.preventDefault();
 
@@ -59,6 +126,26 @@ function UploadVideo() {
 
     if (!thumbnailFile) {
       setError("Thumbnail is required.");
+      return;
+    }
+
+    if (!ALLOWED_VIDEO_TYPES.includes(videoFile.type)) {
+      setError("Only MP4, AVI, MOV and WebM videos are allowed.");
+      return;
+    }
+
+    if (videoFile.size > MAX_VIDEO_SIZE) {
+      setError("Video must be smaller than 500 MB.");
+      return;
+    }
+
+    if (!ALLOWED_THUMBNAIL_TYPES.includes(thumbnailFile.type)) {
+      setError("Only JPG, PNG, and WebP thumbnails are allowed.");
+      return;
+    }
+
+    if (thumbnailFile.size > MAX_THUMBNAIL_SIZE) {
+      setError("Thumbnail must be smaller than 5 MB.");
       return;
     }
 
@@ -146,8 +233,8 @@ function UploadVideo() {
 
           <input
             type="file"
-            accept="video/*"
-            onChange={(event) => setVideoFile(event.target.files?.[0] || null)}
+            accept="video/mp4,video/avi,video/mov,video/webm"
+            onChange={handleVideoChange}
             className="block w-full text-sm text-zinc-400"
           />
 
@@ -163,10 +250,8 @@ function UploadVideo() {
 
           <input
             type="file"
-            accept="image/*"
-            onChange={(event) =>
-              setThumbnailFile(event.target.files?.[0] || null)
-            }
+            accept="image/jpeg,image/png,image/webp"
+            onChange={handleThumbnailChange}
             className="block w-full text-sm text-zinc-400"
           />
         </div>

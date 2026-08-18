@@ -101,36 +101,45 @@ const tweetSlice = createSlice({
   reducers: {},
 
   extraReducers: (builder) => {
-    builder.addCase(fetchTweets.pending, (state) => {
+    builder
+      .addCase(fetchTweets.pending, (state) => {
         state.loading = true;
         state.error = null;
-      }).addCase(fetchTweets.fulfilled, (state, action) => {
+      })
+      .addCase(fetchTweets.fulfilled, (state, action) => {
         state.loading = false;
 
         state.tweets = action.payload || [];
-      }).addCase(fetchTweets.rejected, (state, action) => {
+      })
+      .addCase(fetchTweets.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload;
-      }).addCase(createTweet.pending, (state) => {
+      })
+      .addCase(createTweet.pending, (state) => {
         state.submitting = true;
-      }).addCase(createTweet.fulfilled, (state, action) => {
+      })
+      .addCase(createTweet.fulfilled, (state, action) => {
         state.submitting = false;
         state.tweets.unshift(action.payload);
-      }).addCase(createTweet.rejected, (state, action) => {
+      })
+      .addCase(createTweet.rejected, (state, action) => {
         state.submitting = false;
         state.error = action.payload;
-      }).addCase(updateTweet.fulfilled, (state, action) => {
+      })
+      .addCase(updateTweet.fulfilled, (state, action) => {
         const index = state.tweets.findIndex(
           (tweet) => tweet._id === action.payload._id,
         );
         if (index !== -1) {
           state.tweets[index] = action.payload;
         }
-      }).addCase(deleteTweet.fulfilled, (state, action) => {
+      })
+      .addCase(deleteTweet.fulfilled, (state, action) => {
         state.tweets = state.tweets.filter(
           (tweet) => tweet._id !== action.payload,
         );
-      }).addCase(toggleTweetLike.fulfilled, (state, action) => {
+      })
+      .addCase(toggleTweetLike.fulfilled, (state, action) => {
         const tweet = state.tweets.find(
           (item) => item._id === action.payload.tweetId,
         );

@@ -72,7 +72,7 @@ function AddToPlaylistMenu({ videoId }) {
                   <input
                     type="checkbox"
                     checked={
-                      playlistMembership[playlist._id] ??
+                      playlistMembership[`${videoId}:${playlist._id}`] ??
                       playlist.video?.some(
                         (video) => String(video._id) === String(videoId),
                       ) ??

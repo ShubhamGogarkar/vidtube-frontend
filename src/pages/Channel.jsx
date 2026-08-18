@@ -24,8 +24,10 @@ function Channel() {
   const {
     profile,
     videos,
+    videosData,
     loading,
     videosLoading,
+    videosLoadingMore,
     subscriptionLoading,
     error,
   } = useSelector((state) => state.channel);
@@ -55,9 +57,34 @@ function Channel() {
 
   useEffect(() => {
     if (profile?._id) {
-      dispatch(fetchChannelVideos(profile._id));
+      dispatch(
+        fetchChannelVideos({
+          channelId: profile._id,
+          page: 1,
+          limit: 12,
+        }),
+      );
     }
   }, [dispatch, profile?._id]);
+
+  const handleLoadMoreVideos = () => {
+    if (videosLoadingMore || !profile?._id || !videosData) {
+      return;
+    }
+
+    const nextPage = (videosData.page || 1) + 1;
+
+    dispatch(
+      fetchChannelVideos({
+        channelId: profile._id,
+        page: nextPage,
+        limit: 12,
+      }),
+    );
+  };
+
+  const hasMoreVideos =
+    videosData?.hasNextPage ?? videosData?.page < videosData?.totalPages;
 
   const handleCreateTweet = async (content) => {
     await dispatch(createTweet(content)).unwrap();
@@ -160,98 +187,88 @@ function Channel() {
           )}
         </div>
 
-       <div className="border-b border-zinc-800">
+        <div className="border-b border-zinc-800">
+          <div className="flex gap-8">
+            <button
+              type="button"
+              onClick={() => setActiveTab("videos")}
+              className={
+                activeTab === "videos"
+                  ? "border-b-2 border-white px-2 py-4 font-medium"
+                  : "px-2 py-4 text-zinc-400"
+              }
+            >
+              Videos
+            </button>
 
-  <div className="flex gap-8">
+            <button
+              type="button"
+              onClick={() => setActiveTab("posts")}
+              className={
+                activeTab === "posts"
+                  ? "border-b-2 border-white px-2 py-4 font-medium"
+                  : "px-2 py-4 text-zinc-400"
+              }
+            >
+              Posts
+            </button>
+          </div>
+        </div>
 
-    <button
-      type="button"
-      onClick={() =>
-        setActiveTab("videos")
-      }
-      className={
-        activeTab === "videos"
-          ? "border-b-2 border-white px-2 py-4 font-medium"
-          : "px-2 py-4 text-zinc-400"
-      }
-    >
-      Videos
-    </button>
+        {activeTab === "videos" && (
+          <div className="pt-6">
+            {videosLoading ? (
+              <p className="text-zinc-400">Loading videos...</p>
+            ) : videos.length === 0 ? (
+              <p className="text-zinc-400">This channel has no videos yet.</p>
+            ) : (
+              <>
+                <VideoGrid videos={videos} />
+                {hasMoreVideos && (
+                  <div className="mt-8 flex justify-center">
+                    <button
+                      type="button"
+                      onClick={handleLoadMoreVideos}
+                      disabled={videosLoadingMore}
+                      className="rounded-full bg-zinc-800 px-6 py-3 font-medium hover:bg-zinc-700 disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      {videosLoadingMore ? "Loading..." : "Load more"}
+                    </button>
+                  </div>
+                )}
+              </>
+            )}
+          </div>
+        )}
 
+        {activeTab === "posts" && (
+          <div className="max-w-2xl pt-6">
+            {isOwnChannel && (
+              <TweetComposer
+                onSubmit={handleCreateTweet}
+                submitting={tweetSubmitting}
+              />
+            )}
 
-    <button
-      type="button"
-      onClick={() =>
-        setActiveTab("posts")
-      }
-      className={
-        activeTab === "posts"
-          ? "border-b-2 border-white px-2 py-4 font-medium"
-          : "px-2 py-4 text-zinc-400"
-      }
-    >
-      Posts
-    </button>
-
-  </div>
-
-</div>
-
-{activeTab === "videos" && (
-  <div className="pt-6">
-
-    {videosLoading ? (
-      <p className="text-zinc-400">
-        Loading videos...
-      </p>
-    ) : videos.length === 0 ? (
-      <p className="text-zinc-400">
-        This channel has no videos yet.
-      </p>
-    ) : (
-      <VideoGrid
-        videos={videos}
-      />
-    )}
-
-  </div>
-)}
-
-{activeTab === "posts" && (
-  <div className="max-w-2xl pt-6">
-
-    {isOwnChannel && (
-      <TweetComposer
-        onSubmit={handleCreateTweet}
-        submitting={tweetSubmitting}
-      />
-    )}
-
-
-    {tweetsLoading ? (
-      <p className="text-zinc-400">
-        Loading posts...
-      </p>
-    ) : tweets.length === 0 ? (
-      <p className="text-zinc-400">
-        No posts yet.
-      </p>
-    ) : (
-      tweets.map((tweet) => (
-        <TweetCard
-          key={tweet._id}
-          tweet={tweet}
-          currentUserId={user?._id}
-          channelAvatar={profile.avatar}
-          onEdit={handleEditTweet}
-          onDelete={handleDeleteTweet}
-          onLike={handleLikeTweet}
-        />
-      ))
-    )}
-
-  </div>
-)}
+            {tweetsLoading ? (
+              <p className="text-zinc-400">Loading posts...</p>
+            ) : tweets.length === 0 ? (
+              <p className="text-zinc-400">No posts yet.</p>
+            ) : (
+              tweets.map((tweet) => (
+                <TweetCard
+                  key={tweet._id}
+                  tweet={tweet}
+                  currentUserId={user?._id}
+                  channelAvatar={profile.avatar}
+                  onEdit={handleEditTweet}
+                  onDelete={handleDeleteTweet}
+                  onLike={handleLikeTweet}
+                />
+              ))
+            )}
+          </div>
+        )}
       </div>
     </div>
   );

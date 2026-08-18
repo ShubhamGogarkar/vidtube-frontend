@@ -7,28 +7,20 @@ function CommentItem({
   onDelete,
   onToggleLike,
 }) {
-  const [editing, setEditing] =
-    useState(false);
+  const [editing, setEditing] = useState(false);
 
-  const [content, setContent] =
-    useState(comment.content);
+  const [content, setContent] = useState(comment.content);
 
-  const isOwner =
-    String(comment.owner?._id) ===
-    String(currentUserId);
+  const isOwner = String(comment.owner?._id) === String(currentUserId);
 
   const handleSave = async () => {
-    const trimmedContent =
-      content.trim();
+    const trimmedContent = content.trim();
 
     if (!trimmedContent) {
       return;
     }
 
-    await onEdit(
-      comment._id,
-      trimmedContent
-    );
+    await onEdit(comment._id, trimmedContent);
 
     setEditing(false);
   };
@@ -49,8 +41,7 @@ function CommentItem({
       <div className="min-w-0 flex-1">
         <div className="mb-1 flex items-center gap-2">
           <span className="font-medium">
-            {comment.owner?.fullName ||
-              comment.owner?.username}
+            {comment.owner?.fullName || comment.owner?.username}
           </span>
 
           <span className="text-sm text-zinc-500">
@@ -63,11 +54,7 @@ function CommentItem({
             <input
               type="text"
               value={content}
-              onChange={(event) =>
-                setContent(
-                  event.target.value
-                )
-              }
+              onChange={(event) => setContent(event.target.value)}
               className="w-full border-b border-zinc-700 bg-transparent py-2 outline-none focus:border-white"
             />
 
@@ -91,32 +78,24 @@ function CommentItem({
             </div>
           </div>
         ) : (
-          <p className="whitespace-pre-wrap">
-            {comment.content}
-          </p>
+          <p className="whitespace-pre-wrap">{comment.content}</p>
         )}
 
         {!editing && (
           <div className="mt-3 flex items-center gap-4">
             <button
               type="button"
-              onClick={() =>
-                onToggleLike(comment._id)
-              }
+              onClick={() => onToggleLike(comment._id)}
               className="text-sm text-zinc-400 hover:text-white"
             >
-              {comment.isLiked
-                ? "♥"
-                : "♡"}{" "}
+              {comment.isLiked ? "♥" : "♡"}{" "}
             </button>
 
             {isOwner && (
               <>
                 <button
                   type="button"
-                  onClick={() =>
-                    setEditing(true)
-                  }
+                  onClick={() => setEditing(true)}
                   className="text-sm text-zinc-400 hover:text-white"
                 >
                   Edit
@@ -124,9 +103,7 @@ function CommentItem({
 
                 <button
                   type="button"
-                  onClick={() =>
-                    onDelete(comment._id)
-                  }
+                  onClick={() => onDelete(comment._id)}
                   className="text-sm text-zinc-400 hover:text-red-400"
                 >
                   Delete

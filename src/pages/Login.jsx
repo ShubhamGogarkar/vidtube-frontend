@@ -1,16 +1,15 @@
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { Link, useNavigate, useLocation, } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 
-import {clearAuthError,loginUser,} from "../features/auth/authSlice";
+import { clearAuthError, loginUser } from "../features/auth/authSlice";
 
 function Login() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const location = useLocation();
 
-  
-  const from = location.state?.from?.pathname || '/';
+  const from = location.state?.from?.pathname || "/";
   const { loading, error } = useSelector((state) => state.auth);
 
   const [form, setForm] = useState({
@@ -20,73 +19,60 @@ function Login() {
 
   const [formError, setFormError] = useState("");
 
+  const handleChange = (event) => {
+    const { name, value } = event.target;
 
-const handleChange = (event) => {
-  const { name, value } = event.target;
-
-  setForm((previousForm) => ({
-    ...previousForm,
-    [name]: value,
-  }));
-};
-
-useEffect(() => {
-  dispatch(clearAuthError());
-
-  return () => {
-    dispatch(clearAuthError());
+    setForm((previousForm) => ({
+      ...previousForm,
+      [name]: value,
+    }));
   };
-}, [dispatch]);
 
-const handleSubmit = async (event) => {
-  event.preventDefault();
+  useEffect(() => {
+    dispatch(clearAuthError());
 
-  setFormError("");
+    return () => {
+      dispatch(clearAuthError());
+    };
+  }, [dispatch]);
 
-  if (!form.email.trim() || !form.password) {
-  setFormError("Please enter your email/username and password.");
-  return;
-}
+  const handleSubmit = async (event) => {
+    event.preventDefault();
 
-  try {
-    await dispatch(
-      loginUser({
-        email: form.email?.trim(),
-        username: form.email?.trim(),
-        password: form.password,
-      })
-    ).unwrap();
+    setFormError("");
 
-    navigate(from, { replace: true });
-  } catch {
-    // Redux already contains the backend error.
-  }
-};
+    if (!form.email.trim() || !form.password) {
+      setFormError("Please enter your email/username and password.");
+      return;
+    }
 
+    try {
+      await dispatch(
+        loginUser({
+          email: form.email?.trim(),
+          username: form.email?.trim(),
+          password: form.password,
+        }),
+      ).unwrap();
 
+      navigate(from, { replace: true });
+    } catch {
+      // Redux already contains the backend error.
+    }
+  };
 
-
-
-
-  return(
+  return (
     <div className="mx-auto max-w-md">
-      <h1 className="text-3xl font-bold">
-        Login
-      </h1>
+      <h1 className="text-3xl font-bold">Login</h1>
 
-      <p className="mt-2 text-zinc-400">
-        Welcome back to VidTube.
-      </p>
+      <p className="mt-2 text-zinc-400">Welcome back to VidTube.</p>
 
       <form
         onSubmit={handleSubmit}
         className="mt-8 space-y-5 rounded-xl border border-zinc-800 bg-zinc-900 p-6"
       >
         <div>
-          <label
-            htmlFor="email"
-            className="mb-2 block text-sm font-medium"
-          >
+          <label htmlFor="email" className="mb-2 block text-sm font-medium">
             Email/Username
           </label>
 
@@ -102,10 +88,7 @@ const handleSubmit = async (event) => {
         </div>
 
         <div>
-          <label
-            htmlFor="password"
-            className="mb-2 block text-sm font-medium"
-          >
+          <label htmlFor="password" className="mb-2 block text-sm font-medium">
             Password
           </label>
 
@@ -137,16 +120,12 @@ const handleSubmit = async (event) => {
 
       <p className="mt-5 text-center text-sm text-zinc-400">
         Don't have an account?{" "}
-        <Link
-          to="/register"
-          className="text-red-400 hover:text-red-300"
-        >
+        <Link to="/register" className="text-red-400 hover:text-red-300">
           Register
         </Link>
       </p>
     </div>
   );
-
 }
 
 export default Login;

@@ -1,77 +1,57 @@
-import {createAsyncThunk, createSlice,} from "@reduxjs/toolkit";
+import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 
-import {getCommentsApi, createCommentApi, updateCommentApi, deleteCommentApi, toggleCommentLikeApi,} from "../../api/comment.api";
-
+import {
+  getCommentsApi,
+  createCommentApi,
+  updateCommentApi,
+  deleteCommentApi,
+  toggleCommentLikeApi,
+} from "../../api/comment.api";
 
 export const fetchComments = createAsyncThunk(
   "comments/fetchComments",
-  async (
-    { videoId, page = 1, limit = 20 },
-    { rejectWithValue }
-  ) => {
+  async ({ videoId, page = 1, limit = 20 }, { rejectWithValue }) => {
     try {
-      const response = await getCommentsApi(
-        videoId,
-        page,
-        limit
-      );
+      const response = await getCommentsApi(videoId, page, limit);
 
       return response.data.data;
     } catch (error) {
       return rejectWithValue(
-        error.response?.data?.message ||
-          "Unable to fetch comments"
+        error.response?.data?.message || "Unable to fetch comments",
       );
     }
-  }
+  },
 );
-
 
 export const addComment = createAsyncThunk(
   "comments/addComment",
-  async (
-    { videoId, content },
-    { rejectWithValue }
-  ) => {
+  async ({ videoId, content }, { rejectWithValue }) => {
     try {
-      const response = await createCommentApi(
-        videoId,
-        content
-      );
+      const response = await createCommentApi(videoId, content);
 
       return response.data.data;
     } catch (error) {
       return rejectWithValue(
-        error.response?.data?.message ||
-          "Unable to add comment"
+        error.response?.data?.message || "Unable to add comment",
       );
     }
-  }
+  },
 );
-
 
 export const editComment = createAsyncThunk(
   "comments/editComment",
-  async (
-    { commentId, content },
-    { rejectWithValue }
-  ) => {
+  async ({ commentId, content }, { rejectWithValue }) => {
     try {
-      const response = await updateCommentApi(
-        commentId,
-        content
-      );
+      const response = await updateCommentApi(commentId, content);
 
       return response.data.data;
     } catch (error) {
       return rejectWithValue(
-        error.response?.data?.message ||
-          "Unable to update comment"
+        error.response?.data?.message || "Unable to update comment",
       );
     }
-  }
+  },
 );
-
 
 export const removeComment = createAsyncThunk(
   "comments/removeComment",
@@ -82,21 +62,17 @@ export const removeComment = createAsyncThunk(
       return commentId;
     } catch (error) {
       return rejectWithValue(
-        error.response?.data?.message ||
-          "Unable to delete comment"
+        error.response?.data?.message || "Unable to delete comment",
       );
     }
-  }
+  },
 );
-
 
 export const toggleCommentLike = createAsyncThunk(
   "comments/toggleCommentLike",
   async (commentId, { rejectWithValue }) => {
     try {
-      const response = await toggleCommentLikeApi(
-        commentId
-      );
+      const response = await toggleCommentLikeApi(commentId);
 
       return {
         commentId,
@@ -104,21 +80,20 @@ export const toggleCommentLike = createAsyncThunk(
       };
     } catch (error) {
       return rejectWithValue(
-        error.response?.data?.message ||
-          "Unable to update comment like"
+        error.response?.data?.message || "Unable to update comment like",
       );
     }
-  }
+  },
 );
-
 
 const initialState = {
   comments: [],
   loading: false,
+  loadingMore: false,
   submitting: false,
+  commentData: null,
   error: null,
 };
-
 
 const commentSlice = createSlice({
   name: "comment",
@@ -130,110 +105,85 @@ const commentSlice = createSlice({
   extraReducers: (builder) => {
     builder
 
-      .addCase(fetchComments.pending, (state) => {
-        state.loading = true;
+      .addCase(fetchComments.pending, (state, action) => {
+        const page = action.meta.arg?.page || 1;
+
+        if (page === 1) {
+          state.loading = true;
+        } else {
+          state.loadingMore = true;
+        }
+
         state.error = null;
       })
 
-      .addCase(
-        fetchComments.fulfilled,
-        (state, action) => {
-          state.loading = false;
+      .addCase(fetchComments.fulfilled, (state, action) => {
+        const page = action.meta.arg?.page || 1;
 
-          state.comments =
-            action.payload.docs || [];
+        state.loading = false;
+        state.loadingMore = false;
+
+        const newComments = action.payload.docs || [];
+
+        if (page === 1) {
+          state.comments = newComments;
+        } else {
+          state.comments.push(...newComments);
         }
-      )
 
-      .addCase(
-        fetchComments.rejected,
-        (state, action) => {
-          state.loading = false;
+        state.commentData = action.payload;
+      })
 
-          state.error = action.payload;
-        }
-      )
-
+      .addCase(fetchComments.rejected, (state, action) => {
+        state.loading = false;
+        state.loadingMore = false;
+        state.error = action.payload;
+      })
 
       .addCase(addComment.pending, (state) => {
         state.submitting = true;
       })
 
-      .addCase(
-        addComment.fulfilled,
-        (state, action) => {
-          state.submitting = false;
+      .addCase(addComment.fulfilled, (state, action) => {
+        state.submitting = false;
 
-          state.comments.unshift(
-            action.payload
-          );
+        state.comments.unshift(action.payload);
+      })
+
+      .addCase(addComment.rejected, (state, action) => {
+        state.submitting = false;
+
+        state.error = action.payload;
+      })
+
+      .addCase(editComment.fulfilled, (state, action) => {
+        const updatedComment = action.payload;
+
+        const index = state.comments.findIndex(
+          (comment) => comment._id === updatedComment._id,
+        );
+
+        if (index !== -1) {
+          state.comments[index] = updatedComment;
         }
-      )
+      })
 
-      .addCase(
-        addComment.rejected,
-        (state, action) => {
-          state.submitting = false;
+      .addCase(removeComment.fulfilled, (state, action) => {
+        state.comments = state.comments.filter(
+          (comment) => comment._id !== action.payload,
+        );
+      })
 
-          state.error = action.payload;
+      .addCase(toggleCommentLike.fulfilled, (state, action) => {
+        const { commentId, isLiked } = action.payload;
+
+        const comment = state.comments.find((item) => item._id === commentId);
+
+        if (comment) {
+          comment.isLiked = isLiked;
         }
-      )
-
-
-      .addCase(
-        editComment.fulfilled,
-        (state, action) => {
-          const updatedComment =
-            action.payload;
-
-          const index =
-            state.comments.findIndex(
-              (comment) =>
-                comment._id ===
-                updatedComment._id
-            );
-
-          if (index !== -1) {
-            state.comments[index] =
-              updatedComment;
-          }
-        }
-      )
-
-
-      .addCase(
-        removeComment.fulfilled,
-        (state, action) => {
-          state.comments =
-            state.comments.filter(
-              (comment) =>
-                comment._id !== action.payload
-            );
-        }
-      )
-
-
-      .addCase(
-        toggleCommentLike.fulfilled,
-        (state, action) => {
-          const {
-            commentId,
-            isLiked,
-          } = action.payload;
-
-          const comment =
-            state.comments.find(
-              (item) =>
-                item._id === commentId
-            );
-
-          if (comment) {
-            comment.isLiked = isLiked;
-          }
-        }
-      );
+      });
   },
 });
-
 
 export default commentSlice.reducer;
