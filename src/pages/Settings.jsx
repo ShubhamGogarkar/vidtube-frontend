@@ -188,7 +188,7 @@ function AvatarForm({ onSuccess }) {
   const handleAvatarChange = (event) => {
     const avatar = event.target.files?.[0] || null;
 
-    setFormError("");
+    setError("");
 
     if (!file) {
       setFile(null);
@@ -197,14 +197,14 @@ function AvatarForm({ onSuccess }) {
 
     if (!ALLOWED_THUMBNAIL_TYPES.includes(avatar.type)) {
       setFile(null);
-      setFormError("Only JPG, PNG, and WebP avatars are allowed.");
+      setError("Only JPG, PNG, and WebP avatars are allowed.");
       event.target.value = "";
       return;
     }
 
     if (avatar.size > MAX_THUMBNAIL_SIZE) {
       setFile(null);
-      setFormError("Avatar must be smaller than 5 MB.");
+      setError("Avatar must be smaller than 5 MB.");
       event.target.value = "";
       return;
     }
@@ -216,10 +216,10 @@ function AvatarForm({ onSuccess }) {
     event.preventDefault();
 
     setMessage("");
-    setFormError("");
+    setError("");
 
     if (!file) {
-      setFormError("Please select an avatar.");
+      setError("Please select an avatar.");
       return;
     }
 
